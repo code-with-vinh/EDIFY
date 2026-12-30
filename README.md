@@ -1,5 +1,9 @@
 # EDIFY
 
+> Đây là bản công khai của một dự án nhóm. Dự án được phát triển trong repo gốc của nhóm
+> với khoảng 60 commit, hoàn thành tháng 7/2026. Lịch sử commit không được đưa sang,
+> nên repo này chỉ chứa mã nguồn ở phiên bản cuối.
+
 Nền tảng học tiếng Anh theo phong cách game hóa. Người học làm bài kiểm tra đầu vào, nhận lộ trình phù hợp với trình độ, luyện từng kỹ năng qua các nhiệm vụ ngắn và tích điểm để đổi trang phục cho nhân vật.
 
 Trang web: https://www.edify.io.vn
