@@ -1,0 +1,12 @@
+node_modules/
+apps/web/node_modules/
+apps/web/.next/
+apps/api/target/
+.git/
+.dockerignore
+Dockerfile*
+*.log*
+.env*
+coverage/
+dist/
+build/

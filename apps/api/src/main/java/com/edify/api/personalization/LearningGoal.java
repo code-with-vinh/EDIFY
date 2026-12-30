@@ -1,0 +1,11 @@
+package com.edify.api.personalization;
+
+public enum LearningGoal {
+    COMMUNICATION,
+    EXAM_PREPARATION,
+    VOCABULARY_IMPROVEMENT,
+    GRAMMAR_IMPROVEMENT,
+    LISTENING_IMPROVEMENT,
+    READING_IMPROVEMENT,
+    SPEAKING_SHADOWING
+}

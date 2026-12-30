@@ -1,0 +1,14 @@
+# Backend (Spring Boot) build artifacts
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.log
+HELP.md
+.idea/
+.vscode/
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+
+# Tests not needed in image
+src/test/

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.next/cache/
+out/
+dist/
+build/
+coverage/
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+*.log
+test-results/
+logs/

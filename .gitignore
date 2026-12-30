@@ -1,0 +1,41 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node / Next.js
+node_modules/
+.next/
+dist/
+build/
+coverage/
+out/
+npm-debug.log*
+
+# Java / Maven
+target/
+*.class
+
+# Environment
+.env
+.env*
+.env.local
+.env.*.local
+!.env.example
+!.env.production.example
+!.env.docker.local.example
+
+# Logs
+*.log
+logs/
+apps/web/logs/
+playwright-report/
+test-results/
+
+# Local scratch files
+featcheck.txt
+image.png
+
+# Local deploy artefacts
+/deploy/secrets/

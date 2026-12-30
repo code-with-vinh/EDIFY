@@ -1,0 +1,2226 @@
+/*
+ * Pixel-art dashboard styling foundation.
+ *
+ * Defines the pixel-art design tokens (beige panels, brick-red ribbons, dark
+ * pixel borders, accent colors) layered on top of the existing brand tokens
+ * declared in `globals.css` / `brand-theme.ts`. Component-level rules are
+ * added by later tasks; this file establishes the shared variable scaffold.
+ *
+ * Scope: variables are namespaced under `.pixel-dashboard` so they never leak
+ * into the rest of the app, while still reusing existing brand tokens
+ * (e.g. --font-title, --font-main, --border-strong) where they exist.
+ */
+
+.pixel-dashboard {
+  /* --- Panel surfaces (mapped onto the app card palette in globals.css) --- */
+  --pixel-panel-bg: var(--surface-soft, #faf5e8);
+  --pixel-panel-bg-strong: var(--surface-card, #f5f0e0);
+
+  /* --- Heading accent: olive-green app heading colour (no solid bar) ---
+   * Other rules still reference --pixel-ribbon-* for accent fills (streak,
+   * focus ring, etc.); these resolve to brand tokens so nothing renders as the
+   * old brick-red bar. The ribbon itself is now a plain card heading (#3). */
+  --pixel-ribbon-bg: var(--brand-exocarp, #788417);
+  --pixel-ribbon-bg-strong: var(--brand-exocarp, #788417);
+  --pixel-ribbon-text: var(--brand-exocarp, #788417);
+
+  /* --- Card border: app strong border tone, 1px like the rest of the app --- */
+  --pixel-border: var(--border-strong, #d8cfbd);
+  --pixel-border-width: 1px;
+
+  /* --- Accent colors, reusing brand tokens --- */
+  --pixel-accent-yellow: var(--brand-cantaloupe, #fdcb7b);
+  --pixel-accent-amber: var(--brand-kumquat, #eea64b);
+  --pixel-accent-green: var(--brand-unripe, #aab026);
+  --pixel-accent-green-deep: var(--brand-exocarp, #788417);
+  --pixel-accent-orange: var(--brand-orange-zest, #d9641f);
+
+  /* --- Status / feedback accents (app tokens) --- */
+  --pixel-success: var(--brand-exocarp, #788417);
+  --pixel-warning: var(--warning, #f59e0b);
+  --pixel-error: var(--danger, #ef4444);
+
+  /* --- Text tones, reusing app tokens --- */
+  --pixel-text: var(--foreground, #0a0a0a);
+  --pixel-text-muted: var(--muted, #4d463c);
+
+  /* --- Scene background for the skill city: flat warm app surface, not blue --- */
+  --pixel-sky-top: var(--surface-soft, #faf5e8);
+  --pixel-sky-bottom: var(--surface-soft, #faf5e8);
+
+  /* --- Layout metrics --- */
+  --pixel-header-h: 72px;
+  --pixel-panel-radius: 16px;
+  --pixel-panel-gap: 14px;
+
+  /* --- Typography, reusing existing brand fonts --- */
+  --pixel-font-title: var(--font-title), sans-serif;
+  --pixel-font-body: var(--font-main), sans-serif;
+}
+
+/* ===========================================================================
+ * Reusable primitives (Task 5.1) — PixelPanel & PixelTitleRibbon
+ * ---------------------------------------------------------------------------
+ * Beige framed container and brick-red title ribbon used by every dashboard
+ * panel. Styling is driven by the pixel-art variables declared above so the
+ * primitives stay theme-consistent (Requirement 11.1).
+ * ======================================================================== */
+
+/* --- PixelPanel: app card — soft surface, 1px border, gentle shadow --- */
+.pixel-dashboard .pixel-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--pixel-panel-bg);
+  border: var(--pixel-border-width) solid var(--pixel-border);
+  border-radius: var(--pixel-panel-radius);
+  /* Subtle soft shadow only — matches the app's card treatment. */
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  color: var(--pixel-text);
+  font-family: var(--pixel-font-body);
+  overflow: hidden;
+}
+
+/* --- PixelTitleRibbon: plain card heading (no solid bar) --- */
+.pixel-dashboard .pixel-title-ribbon {
+  display: flex;
+  align-items: center;
+  min-height: var(--pixel-ribbon-h, 36px);
+  padding: 14px 16px 10px;
+  /* Subtle hairline divider, consistent with app card sections. */
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pixel-dashboard .pixel-title-ribbon--left {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.pixel-dashboard .pixel-title-ribbon--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.pixel-dashboard .pixel-title-ribbon__text {
+  font-family: var(--pixel-font-title);
+  color: var(--brand-exocarp);
+  text-transform: uppercase;
+  font-weight: 700;
+  /* Generous line-height keeps Vietnamese diacritics fully visible (Req 11.2). */
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  font-size: 1rem;
+}
+
+/* ===========================================================================
+ * LanguageSwitcher (Task 6.1) — standalone header language control
+ * ---------------------------------------------------------------------------
+ * An Ant Design `Segmented` skinned to sit alongside the pixel header. Uses the
+ * body font so the "Tiếng Việt" / "English" labels keep diacritics fully
+ * visible (Req 11.2), with the active option indicated by Segmented's built-in
+ * selected state (Req 12.1).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-language-switcher {
+  font-family: var(--pixel-font-body);
+  border: var(--pixel-border-width) solid var(--pixel-border);
+  border-radius: var(--pixel-panel-radius);
+}
+
+/* ===========================================================================
+ * MascotPanel (Task 7.1) — dragon mascot + speech bubble (Requirement 3)
+ * ---------------------------------------------------------------------------
+ * The panel body stacks an encouraging speech bubble above the dragon mascot
+ * image. The bubble carries a downward pointer (a CSS triangle) directed
+ * toward the mascot below it (Req 3.3), matching the pixel-art frame.
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-mascot-panel__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+/* --- Speech bubble: beige rounded box with a dark pixel border --- */
+.pixel-dashboard .pixel-mascot-panel__bubble {
+  position: relative;
+  align-self: stretch;
+  padding: 12px 14px;
+  background-color: var(--pixel-panel-bg-strong);
+  border: var(--pixel-border-width) solid var(--pixel-border);
+  border-radius: var(--pixel-panel-radius);
+  color: var(--pixel-text);
+  font-family: var(--pixel-font-body);
+  /* Generous line-height keeps Vietnamese diacritics fully visible (Req 11.2). */
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* --- Pointer directed toward the mascot below the bubble (Req 3.3) ---
+ * Two stacked triangles: the outer one renders the dark pixel border, the
+ * inner one fills with the bubble background so the pointer matches the frame.
+ */
+.pixel-dashboard .pixel-mascot-panel__bubble::before,
+.pixel-dashboard .pixel-mascot-panel__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+/* Outer triangle = border colour. */
+.pixel-dashboard .pixel-mascot-panel__bubble::before {
+  margin-left: -12px;
+  border-width: 14px 12px 0 12px;
+  border-color: var(--pixel-border) transparent transparent transparent;
+}
+
+/* Inner triangle = bubble fill, nudged up to leave the border edge showing. */
+.pixel-dashboard .pixel-mascot-panel__bubble::after {
+  margin-left: -8px;
+  border-width: 9px 8px 0 8px;
+  border-color: var(--pixel-panel-bg-strong) transparent transparent transparent;
+}
+
+/* --- Mascot image holder --- */
+.pixel-dashboard .pixel-mascot-panel__mascot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pixel-dashboard .pixel-mascot-panel__image {
+  width: 84px;
+  height: auto;
+  max-width: 100%;
+}
+
+/* ===========================================================================
+ * StreakPanel (Task 7.2) — STUDY STREAK
+ * ---------------------------------------------------------------------------
+ * Streak count (flame + "{n} DAYS") and seven weekday indicators. Completed
+ * days render a brick-red filled circle with a white check; not-completed days
+ * render an outlined circle. The body keeps a stable min-height so the outer
+ * frame is identical across loading / error / ready states (Req 10.2, 10.3).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-streak__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 8px;
+  /* Stable height keeps sibling panels from shifting across panel states. */
+  min-height: 132px;
+  overflow: hidden;
+}
+
+/* --- Streak count: flame icon + value + DAYS label --- */
+.pixel-dashboard .pixel-streak__count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--pixel-font-title);
+  line-height: 1;
+  white-space: nowrap !important;
+  flex-wrap: nowrap !important;
+}
+
+.pixel-dashboard .pixel-streak__flame {
+  color: var(--pixel-accent-orange);
+  align-self: center;
+}
+
+.pixel-dashboard .pixel-streak__flame--muted {
+  color: var(--pixel-text-muted);
+  opacity: 0.55;
+}
+
+.pixel-dashboard .pixel-streak__count-value {
+  font-size: 2rem;
+  color: var(--brand-exocarp);
+}
+
+.pixel-dashboard .pixel-streak__count-label {
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  color: var(--pixel-text-muted);
+}
+
+/* --- Weekday indicator row --- */
+.pixel-dashboard .pixel-streak__week {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  width: 100%;
+}
+
+.pixel-dashboard .pixel-streak__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Outlined circle = not-completed (Req 4.5). */
+.pixel-dashboard .pixel-streak__indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: transparent;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Filled circle + white check = completed (Req 4.4). */
+.pixel-dashboard .pixel-streak__indicator--done {
+  background-color: var(--brand-exocarp);
+  border-color: var(--brand-exocarp);
+}
+
+.pixel-dashboard .pixel-streak__check {
+  color: #ffffff;
+}
+
+.pixel-dashboard .pixel-streak__day-label {
+  font-family: var(--pixel-font-body);
+  font-size: 0.75rem;
+  color: var(--pixel-text-muted);
+  line-height: 1.3;
+}
+
+/* --- Loading skeleton: preserve frame (Req 10.2) --- */
+.pixel-dashboard .pixel-streak__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+}
+
+.pixel-dashboard .pixel-streak__week--skeleton {
+  gap: 8px;
+}
+
+/* --- Inline error: preserve frame (Req 10.3) --- */
+.pixel-dashboard .pixel-streak__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-family: var(--pixel-font-body);
+  font-size: 0.9rem;
+  color: var(--pixel-text-muted);
+}
+
+/* ===========================================================================
+ * CharacterPanel (Task 7.3) — "NHÂN VẬT" avatar / level / XP / resources
+ * ---------------------------------------------------------------------------
+ * Avatar, username, level, a proportional XP bar, and a points/Non La resource
+ * row (Requirement 5). The outer frame is stable across loading/error/ready;
+ * only the body content swaps (Req 10.2, 10.3).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-character-panel__body {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  /* Reserve a stable minimum height so the frame does not jump between the
+   * skeleton, error, and data views (Req 10.2, 10.3). */
+  min-height: 280px;
+}
+
+.pixel-dashboard .pixel-character-panel__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pixel-dashboard .pixel-character-panel__avatar {
+  display: flex;
+  justify-content: center;
+  border-radius: 12px;
+  color: inherit;
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.pixel-dashboard .pixel-character-panel__avatar:hover {
+  transform: translate(-2px, -2px);
+  filter: brightness(1.04);
+}
+
+.pixel-dashboard .pixel-character-panel__avatar:focus-visible {
+  outline: 3px solid var(--pixel-accent-orange);
+  outline-offset: 4px;
+}
+
+.pixel-dashboard .pixel-character-panel__profile-avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 12px;
+  background: #f6f1bc;
+  box-shadow: 4px 4px 0 rgba(90, 55, 27, 0.2);
+  object-fit: cover;
+}
+
+.pixel-dashboard .pixel-character-panel__username {
+  margin: 0;
+  font-family: var(--pixel-font-title);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  /* Keep the row height stable for long names. */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixel-dashboard .pixel-character-panel__level {
+  margin: 0;
+  font-family: var(--pixel-font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pixel-dashboard .pixel-character-panel__xp {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pixel-dashboard .pixel-character-panel__xp-bar {
+  width: 100%;
+  margin: 0;
+}
+
+.pixel-dashboard .pixel-character-panel__xp-text {
+  font-family: var(--pixel-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Resource row: learning points / Non La with consistent icon sizing (Req 11.4). */
+.pixel-dashboard .pixel-character-panel__resources {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.pixel-dashboard .pixel-character-panel__resource {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--pixel-font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pixel-dashboard .pixel-character-panel__resource-icon {
+  flex: 0 0 auto;
+  color: var(--pixel-accent-amber);
+}
+
+.pixel-dashboard .pixel-character-panel__error {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  font-family: var(--pixel-font-body);
+  color: var(--pixel-error);
+}
+
+/* ===========================================================================
+ * SkillBuilding (Task 8.1) — a single clickable building in the skill city
+ * ---------------------------------------------------------------------------
+ * The whole building is the hit target. Per-building identity color arrives via
+ * the `--pixel-building-accent` custom property (set inline by the component).
+ * Requirements: 6.4 (whole building hit target + icon + label),
+ * 6.5 (hover state + pointer cursor on pointer devices),
+ * 6.6 (visible keyboard focus outline NOT clipped by panel overflow),
+ * 6.7 (reduced-saturation locked state with a lock indicator).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-building {
+  /* Fallback accent if the component does not supply one. */
+  --pixel-building-accent: var(--pixel-accent-amber);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  /* Reset anchor/button defaults so <a> and <button> render identically. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pixel-text);
+  font-family: var(--pixel-font-body);
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  /* Keep the focus ring from being clipped by the panel's overflow: the ring is
+   * drawn outside the box (see :focus-visible) and this transition keeps the
+   * hover lift smooth. */
+  transition: transform 0.12s ease-out, background-color 0.12s ease-out;
+}
+
+/* --- Building body: app card tile; the per-building brand accent tints the
+ * skill icon so each building keeps a distinct identity without leaving the
+ * app palette. --- */
+.pixel-dashboard .pixel-building__body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 88px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+}
+
+/* --- Skill icon: brand-accent tinted, consistent size (Req 11.4) --- */
+.pixel-dashboard .pixel-building__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--pixel-building-accent);
+}
+
+.pixel-dashboard .pixel-building__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Sign + label below the building --- */
+.pixel-dashboard .pixel-building__sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 96px;
+  padding: 2px 8px;
+  background-color: var(--surface-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+}
+
+.pixel-dashboard .pixel-building__label {
+  font-family: var(--pixel-font-title);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  /* Generous line-height keeps Vietnamese diacritics fully visible (Req 11.2). */
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pixel-text-muted);
+}
+
+/* --- Hover state + pointer cursor on pointer-capable devices (Req 6.5) --- */
+@media (hover: hover) and (pointer: fine) {
+  .pixel-dashboard .pixel-building:not(.pixel-building--locked):hover {
+    transform: translateY(-2px);
+  }
+
+  .pixel-dashboard .pixel-building:not(.pixel-building--locked):hover .pixel-building__body {
+    background-color: var(--surface-strong);
+    box-shadow: 0 4px 10px rgba(10, 10, 10, 0.08);
+  }
+}
+
+/* --- Visible keyboard focus outline NOT clipped by panel overflow (Req 6.6).
+ * `outline` is painted outside the border box and is never affected by an
+ * ancestor's `overflow: hidden`, so the ring stays fully visible even inside a
+ * clipping panel. A small offset lifts it clear of the building edges. */
+.pixel-dashboard .pixel-building:focus-visible {
+  outline: 2px solid var(--brand-exocarp);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+/* --- Locked state: reduced saturation + lock indicator, non-navigable (Req 6.7) --- */
+.pixel-dashboard .pixel-building--locked {
+  cursor: not-allowed;
+  filter: saturate(0.35) brightness(0.97);
+}
+
+.pixel-dashboard .pixel-building__lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  background-color: var(--foreground);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+/* Honour reduced-motion: drop the hover lift transition (Req 6.9 alignment). */
+@media (prefers-reduced-motion: reduce) {
+  .pixel-dashboard .pixel-building {
+    transition: none;
+  }
+
+  .pixel-dashboard .pixel-building:not(.pixel-building--locked):hover {
+    transform: none;
+  }
+}
+
+/* ===========================================================================
+ * HintBar (Task 8.3) — instructional bar below the skill city
+ * ---------------------------------------------------------------------------
+ * A beige, dark-bordered bar rendered directly below the SkillCityPanel at the
+ * full width of the center column (Req 7.2). A light-bulb icon sits beside the
+ * hint text (Req 7.1). Styling reuses the pixel-art panel tokens so it reads as
+ * part of the same surface family as the panels above it.
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-hint-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: var(--pixel-panel-gap);
+  padding: 12px 16px;
+  background-color: var(--pixel-panel-bg);
+  border: var(--pixel-border-width) solid var(--pixel-border);
+  border-radius: var(--pixel-panel-radius);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  color: var(--pixel-text-muted);
+  font-family: var(--pixel-font-body);
+}
+
+.pixel-dashboard .pixel-hint-bar__icon {
+  flex-shrink: 0;
+  color: var(--brand-kumquat);
+}
+
+.pixel-dashboard .pixel-hint-bar__text {
+  /* Generous line-height keeps Vietnamese diacritics fully visible (Req 11.2). */
+  line-height: 1.4;
+  font-size: 0.95rem;
+}
+
+/* ===========================================================================
+ * LeaderboardPanel (Task 9.1) — "BẢNG XẾP HẠNG"
+ * ---------------------------------------------------------------------------
+ * Scope control + up to six ranked rows (medal for 1–3, numeric for 4–6) and
+ * a separately-rendered highlighted current-user row. Rows keep a constant
+ * height so long usernames ellipsis-truncate without growing the row
+ * (Req 8.3, 8.4, 8.6, 8.7). Skeleton/error/empty states all preserve the
+ * outer frame (Req 8.8, 10.2, 10.3).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-leaderboard__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-height: 0;
+}
+
+/* --- Scope control (AntD Segmented) --- */
+.pixel-dashboard .pixel-leaderboard__scope {
+  flex: 0 0 auto;
+  font-family: var(--pixel-font-body);
+  font-weight: 700;
+}
+
+/* --- Ranked list + current-user row --- */
+.pixel-dashboard .pixel-leaderboard__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.pixel-dashboard .pixel-leaderboard__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* --- A single row: fixed height keeps layout stable (Req 8.7) --- */
+.pixel-dashboard .pixel-leaderboard__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-family: var(--pixel-font-body);
+  color: var(--pixel-text);
+}
+
+/* --- Highlighted current-user row (Req 8.6): soft brand tint --- */
+.pixel-dashboard .pixel-leaderboard__row--self {
+  background-color: var(--brand-mystic-melon);
+  border-color: var(--brand-exocarp);
+  font-weight: 700;
+  margin-top: auto;
+}
+
+/* --- Rank / medal indicator --- */
+.pixel-dashboard .pixel-leaderboard__rank {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  font-family: var(--pixel-font-title);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--pixel-text-muted);
+}
+
+/* --- Avatar --- */
+.pixel-dashboard .pixel-leaderboard__avatar {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-strong);
+}
+
+/* --- Username: ellipsis-truncate when overflowing (Req 8.7) --- */
+.pixel-dashboard .pixel-leaderboard__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+}
+
+/* --- XP: right-aligned, never shrinks --- */
+.pixel-dashboard .pixel-leaderboard__xp {
+  flex: 0 0 auto;
+  font-family: var(--pixel-font-title);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--brand-exocarp);
+}
+
+/* --- Empty state: preserve frame (Req 8.8) --- */
+.pixel-dashboard .pixel-leaderboard__empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
+  padding: 24px 12px;
+  font-family: var(--pixel-font-body);
+  font-style: italic;
+  color: var(--pixel-text-muted);
+}
+
+/* --- Loading skeleton: preserve frame (Req 10.2) --- */
+.pixel-dashboard .pixel-leaderboard__skeleton {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pixel-dashboard .pixel-leaderboard__skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px;
+}
+
+/* --- Inline error: preserve frame (Req 10.3) --- */
+.pixel-dashboard .pixel-leaderboard__error {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  font-family: var(--pixel-font-body);
+  color: var(--pixel-error);
+}
+
+/* ===========================================================================
+ * SkillCityPanel (Task 8.2) — "PHỐ KỸ NĂNG TIẾNG ANH"
+ * ---------------------------------------------------------------------------
+ * The pixel-art skill-city scene: a title ribbon + description above a sky
+ * background that holds the six skill buildings on a shared baseline,
+ * left-to-right (Req 6.1, 6.2). The panel is sized to fill the center column
+ * so it is the largest panel by area among all dashboard panels (Req 1.4).
+ * Non-essential decorative motion (the drifting clouds) is disabled when
+ * `prefers-reduced-motion` is requested (Req 6.8, 6.9).
+ * ======================================================================== */
+
+/* The panel fills the height made available by the center column so it reads as
+ * the largest panel by area (Req 1.4). The body grows to absorb the slack. */
+.pixel-dashboard .pixel-skill-city {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 420px;
+}
+
+.pixel-dashboard .pixel-skill-city__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* --- Description line under the ribbon --- */
+.pixel-dashboard .pixel-skill-city__description {
+  margin: 0;
+  padding: 12px 16px;
+  text-align: center;
+  font-family: var(--pixel-font-body);
+  /* Generous line-height keeps Vietnamese diacritics fully visible (Req 11.2). */
+  line-height: 1.4;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+
+/* --- Scene: flat warm app surface the buildings stand in (no sky) --- */
+.pixel-dashboard .pixel-skill-city__scene {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px 18px 0;
+  overflow: hidden;
+  background-color: var(--surface-soft);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* --- Buildings on a shared baseline, left-to-right (Req 6.2) --- */
+.pixel-dashboard .pixel-skill-city__buildings {
+  position: relative;
+  bottom: 17.5%;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0;
+  display: flex;
+  align-items: flex-end; /* shared baseline */
+  justify-content: center;
+  gap: clamp(8px, 2vw, 28px);
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.pixel-dashboard .pixel-skill-city__building {
+  display: flex;
+  align-items: flex-end;
+}
+
+/* ===========================================================================
+ * PixelDashboardHeader (Task 6.2) — fixed full-width dashboard header
+ * ---------------------------------------------------------------------------
+ * A single full-width bar pinned to the top of the viewport (Req 2.1, 2.4):
+ * square logo badge + brand text, Main_Nav (4 items), Action_Group (3
+ * controls), and the standalone LanguageSwitcher. At Viewport_Width ≥ 1200px
+ * every control sits inline on one row with full, unclipped labels (Req 2.5);
+ * below 1200px it stays a single full-width bar and wraps gracefully without
+ * overlapping page content (Req 2.10).
+ * ======================================================================== */
+
+.pixel-dashboard .pixel-header {
+  /* Anchored at the top of the viewport; stays put while content scrolls. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+  /* Light, translucent app top-nav bar (.edify-top-nav concept). */
+  background: rgba(255, 250, 240, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--foreground);
+  font-family: var(--pixel-font-body);
+}
+
+/* --- The single full-width bar holding every header control --- */
+.pixel-dashboard .pixel-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: var(--pixel-header-h);
+  padding: 8px 18px;
+  /* Single inline row at desktop width; wrap only as graceful degradation. */
+  flex-wrap: nowrap;
+}
+
+/* --- Logo badge + brand text --- */
+.pixel-dashboard .pixel-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+/* Brand badge: dark square, white "E" (.edify-brand-mark concept). */
+.pixel-dashboard .pixel-header__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--foreground);
+  border: 0;
+  border-radius: 12px;
+  color: #ffffff;
+  font-family: var(--pixel-font-title);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pixel-dashboard .pixel-header__brand-text {
+  font-family: var(--pixel-font-title);
+  font-size: 1.35rem;
+  letter-spacing: 0;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+/* --- Main_Nav: exactly four items, laid out inline --- */
+.pixel-dashboard .pixel-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pixel-dashboard .pixel-header__nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--pixel-font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  border-radius: 9999px;
+  transition: background-color 0.12s ease-out, color 0.12s ease-out;
+}
+
+.pixel-dashboard .pixel-header__nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Labels stay fully visible — never clipped or truncated (Req 2.5). */
+.pixel-dashboard .pixel-header__nav-label {
+  white-space: nowrap;
+}
+
+/* Dropdown nav items (Study / My learning) show a chevron affordance. */
+.pixel-dashboard .pixel-header__nav-item--dropdown {
+  gap: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pixel-dashboard .pixel-header__nav-item:hover {
+    background-color: var(--surface-card);
+    color: var(--foreground);
+  }
+}
+
+.pixel-dashboard .pixel-header__nav-item:focus-visible {
+  outline: 2px solid var(--brand-exocarp);
+  outline-offset: 2px;
+}
+
+/* --- Action_Group: exactly three controls --- */
+.pixel-dashboard .pixel-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.pixel-dashboard .pixel-header__action {
+  font-family: var(--pixel-font-body);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Language switcher slot (kept separate from the action group) --- */
+.pixel-dashboard .pixel-header__lang {
+  flex: 0 0 auto;
+}
+
+/* --- Inline failure indication for nav/logout (Req 2.8, 2.9) --- */
+.pixel-dashboard .pixel-header__error {
+  display: block;
+  margin: 0;
+  padding: 4px 18px 8px;
+  background-color: transparent;
+  color: var(--danger);
+  font-family: var(--pixel-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Graceful degradation below the desktop breakpoint (Req 2.10): the header
+ * remains a single full-width bar but is allowed to wrap so controls never
+ * overlap or clip page content. A dedicated mobile menu/drawer is deferred.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 1199.98px) {
+  .pixel-dashboard .pixel-header__bar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .pixel-dashboard .pixel-header__nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+/* ===========================================================================
+ * PixelDashboardShell (Task 11.1) — fixed header + three-column grid
+ * ---------------------------------------------------------------------------
+ * The top-level dashboard layout: a fixed full-width header above a CSS Grid
+ * of three columns (Left / Center / Right) in left-to-right order (Req 1.1).
+ * At Viewport_Width >= 1280px the columns are allocated 21.5% / 55.5% / 21.5%,
+ * inside the required 21-22% / 55-56% / 21-22% bands (Req 1.2), with all three
+ * column content tops aligned to the same vertical position (Req 1.3).
+ *
+ * Below 1280px the layout degrades into a tablet two-column arrangement, then a
+ * single-column mobile layout. The skill-city building row keeps its own
+ * horizontal scroll on small screens so labels remain readable.
+ * ======================================================================== */
+
+/* The dashboard is rendered inside the shared AppShell. Its content area is a
+ * fixed-height region that fills the viewport below the app header, so the page
+ * itself never scrolls — each column scrolls its own overflow internally. */
+.edify-content.pixel-dashboard-content {
+  --pixel-app-header-h: 64px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  height: calc(100dvh - var(--pixel-app-header-h));
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The dashboard root fills the fixed-height content region and stacks an
+ * optional toolbar (language switcher) above the three-column grid. The
+ * background is transparent so the shared AppShell backdrop shows through,
+ * keeping the dashboard visually consistent with every other page. */
+.pixel-dashboard.pixel-dashboard-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--pixel-font-body);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Compact toolbar above the columns: right-aligned language switcher. */
+.pixel-dashboard .pixel-dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 10px 18px 0;
+}
+
+/* Scroll wrapper: fills the remaining height under the toolbar. The page is a
+ * fixed-height viewport on desktop; smaller screens use natural scroll and
+ * smaller screens opt back into natural page scroll through the responsive
+ * media rules below. */
+.pixel-dashboard .pixel-dashboard-shell__scroll {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+/* The three-column grid. Column tracks sit inside the 21-22 / 55-56 / 21-22
+ * bands (Req 1.2); `align-items: start` aligns every column's content top to
+ * the same line (Req 1.3). On desktop the tracks fit the viewport without
+ * forcing a page-level horizontal scrollbar. */
+.pixel-dashboard .pixel-dashboard-shell {
+  display: grid;
+  grid-template-columns:
+    minmax(260px, 21.5%)
+    minmax(0, 55.5%)
+    minmax(260px, 21.5%);
+  align-items: stretch;
+  gap: var(--pixel-panel-gap);
+  width: 100%;
+  height: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  box-sizing: border-box;
+}
+
+/* Each column stacks its panels vertically with a consistent gap. `min-height: 0`
+ * lets a column scroll its own overflow internally (so the page stays a fixed
+ * height), and `min-width: 0` lets inner content (e.g. long usernames)
+ * ellipsis-truncate instead of forcing the column wider. */
+.pixel-dashboard .pixel-dashboard-shell__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pixel-panel-gap);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* The center column stretches so the Skill_City_Panel can fill available height
+ * and read as the largest panel by area (Req 1.4). */
+.pixel-dashboard .pixel-dashboard-shell__col--center {
+  align-self: stretch;
+}
+
+@media (max-width: 1279.98px) {
+  .edify-content.pixel-dashboard-content {
+    height: auto;
+    min-height: calc(100dvh - var(--pixel-app-header-h));
+    overflow: visible;
+  }
+
+  .pixel-dashboard.pixel-dashboard-root {
+    min-height: calc(100dvh - var(--pixel-app-header-h));
+    height: auto;
+    overflow: visible;
+  }
+
+  .pixel-dashboard .pixel-dashboard-toolbar {
+    padding: 12px 16px 0;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__scroll {
+    overflow: visible;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    grid-template-areas:
+      "center left"
+      "center right";
+    align-items: start;
+    height: auto;
+    min-height: 0;
+    max-width: 1180px;
+    padding: 14px 16px 24px;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__col {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__col--left {
+    grid-area: left;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__col--center {
+    grid-area: center;
+    min-height: min(720px, calc(100dvh - 140px));
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__col--right {
+    grid-area: right;
+  }
+
+  .pixel-dashboard .pixel-skill-city {
+    height: auto;
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .pixel-dashboard {
+    --pixel-panel-gap: 12px;
+    --pixel-panel-radius: 12px;
+  }
+
+  .pixel-dashboard .pixel-dashboard-toolbar {
+    justify-content: flex-start;
+    padding: 12px 12px 0;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "center"
+      "left"
+      "right";
+    gap: var(--pixel-panel-gap);
+    padding: 12px 12px 22px;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell__col--center {
+    min-height: 0;
+  }
+
+  .pixel-dashboard .pixel-skill-city {
+    min-height: 430px;
+  }
+
+  .pixel-dashboard .pixel-skill-city__scene {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 20px 12px 0;
+  }
+
+  .pixel-dashboard .pixel-skill-city__buildings {
+    min-width: 620px;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pixel-dashboard .pixel-title-ribbon {
+    padding: 12px 14px 8px;
+  }
+
+  .pixel-dashboard .pixel-title-ribbon__text {
+    font-size: 0.9rem;
+  }
+
+  .pixel-dashboard .pixel-streak__week {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__body {
+    min-height: 500px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__resources {
+    width: 100%;
+    justify-content: space-around;
+    gap: 8px;
+  }
+
+  .pixel-dashboard .pixel-hint-bar {
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+
+  .pixel-dashboard .pixel-leaderboard__row {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .pixel-dashboard .pixel-leaderboard__xp {
+    font-size: 0.8rem;
+  }
+}
+
+/* ===========================================================================
+ * Reference-layout override (docs/layout.md + wireframe 08_38_03)
+ * ---------------------------------------------------------------------------
+ * This final layer intentionally pushes the existing pixel dashboard away from
+ * the soft SaaS card treatment and toward the reference layout: framed beige
+ * panels, red title tabs, a large skill-city scene, left mascot/streak/avatar,
+ * and a tall right leaderboard. It keeps the same component contracts and data
+ * flow; only presentation changes.
+ * ======================================================================== */
+
+.pixel-dashboard {
+  --pixel-panel-bg: #fff0c2;
+  --pixel-panel-bg-strong: #fffaf0;
+  --pixel-ribbon-bg: #f6630c;
+  --pixel-ribbon-bg-strong: #f6630c;
+  --pixel-ribbon-text: #ffffff;
+  --pixel-border: #3E2723;
+  --pixel-border-width: 2px;
+  --pixel-shadow-color: rgba(90, 55, 27, 0.34);
+  --pixel-sky-top: #bfe9f8;
+  --pixel-sky-bottom: #e8f8ff;
+  --pixel-panel-radius: 8px;
+  --pixel-panel-gap: 12px;
+}
+
+.edify-content.pixel-dashboard-content {
+  --pixel-app-header-h: 110px;
+  height: calc(100dvh - var(--pixel-app-header-h));
+  background:
+    linear-gradient(var(--pixel-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pixel-line) 1px, transparent 1px),
+    #f7e2a8;
+  background-size: 28px 28px;
+}
+
+.pixel-dashboard.pixel-dashboard-root {
+  background: transparent;
+}
+
+.pixel-dashboard .pixel-dashboard-toolbar {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 2;
+  padding: 0;
+}
+
+.pixel-dashboard .pixel-dashboard-shell {
+  max-width: 1680px;
+  grid-template-columns:
+    minmax(300px, 21.5%)
+    minmax(720px, 55.5%)
+    minmax(300px, 21.5%);
+  gap: 14px;
+  padding: 18px 10px 14px;
+}
+
+.pixel-dashboard .pixel-dashboard-shell__col {
+  gap: 14px;
+  scrollbar-width: thin;
+}
+
+.pixel-dashboard .pixel-panel {
+  border: var(--pixel-border-width) solid var(--pixel-border);
+  border-radius: var(--pixel-panel-radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 46%),
+    var(--pixel-panel-bg);
+  box-shadow: 6px 6px 0 var(--pixel-shadow-color);
+}
+
+.pixel-dashboard .pixel-title-ribbon {
+  position: relative;
+  align-self: center;
+  min-height: 34px;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  margin: 12px 14px 0;
+  padding: 7px 14px 6px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 6px;
+  background: var(--pixel-ribbon-bg);
+  box-shadow: 3px 3px 0 rgba(90, 55, 27, 0.3);
+}
+
+.pixel-dashboard .pixel-title-ribbon--left {
+  align-self: flex-start;
+}
+
+.pixel-dashboard .pixel-title-ribbon__text {
+  color: var(--pixel-ribbon-text);
+  font-size: 0.88rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-shadow: 1px 1px 0 rgba(44, 43, 38, 0.55);
+}
+
+.pixel-dashboard .pixel-language-switcher {
+  border: 2px solid var(--pixel-border);
+  background: var(--pixel-panel-bg-strong);
+  box-shadow: 3px 3px 0 rgba(90, 55, 27, 0.22);
+}
+
+.pixel-dashboard .pixel-mascot-panel {
+  flex: 0 0 250px;
+}
+
+.pixel-dashboard .pixel-mascot-panel__body {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.95fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 16px;
+  min-height: 198px;
+}
+
+.pixel-dashboard .pixel-mascot-panel__mascot {
+  order: 1;
+}
+
+.pixel-dashboard .pixel-mascot-panel__bubble {
+  order: 2;
+  align-self: center;
+  padding: 15px 14px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #231b12;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.pixel-dashboard .pixel-mascot-panel__bubble::before,
+.pixel-dashboard .pixel-mascot-panel__bubble::after {
+  top: 50%;
+  left: auto;
+  right: 100%;
+  transform: translateY(-50%);
+}
+
+.pixel-dashboard .pixel-mascot-panel__bubble::before {
+  margin-left: 0;
+  border-width: 12px 14px 12px 0;
+  border-color: transparent var(--pixel-border) transparent transparent;
+}
+
+.pixel-dashboard .pixel-mascot-panel__bubble::after {
+  margin-left: 0;
+  right: calc(100% - 3px);
+  border-width: 9px 10px 9px 0;
+  border-color: transparent #fffaf0 transparent transparent;
+}
+
+.pixel-dashboard .pixel-mascot-panel__image {
+  width: 128px;
+  image-rendering: auto;
+  filter: drop-shadow(4px 6px 0 rgba(90, 55, 27, 0.18));
+}
+
+.pixel-dashboard .pixel-streak__body {
+  align-items: stretch;
+  min-height: 134px;
+  padding: 16px 18px;
+}
+
+.pixel-dashboard .pixel-streak__count {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.pixel-dashboard .pixel-streak__count-value {
+  color: #f6630c;
+  font-size: 2.15rem;
+}
+
+.pixel-dashboard .pixel-streak__count-label {
+  color: #231b12;
+}
+
+.pixel-dashboard .pixel-streak__week {
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+}
+
+.pixel-dashboard .pixel-streak__indicator {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--pixel-border);
+  background: #fffaf0;
+}
+
+.pixel-dashboard .pixel-streak__indicator--done {
+  border-color: #f6630c;
+  background: #f6630c;
+}
+
+.pixel-dashboard .pixel-character-panel {
+  flex: 1 1 290px;
+  min-height: 0;
+}
+
+.pixel-dashboard .pixel-character-panel__body {
+  min-height: 0;
+  height: min(520px, max(260px, calc(100dvh - 124px)));
+  padding: 18px;
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pixel-accent-green) #fffaf0;
+}
+
+@media (max-height: 820px) and (min-width: 900px) {
+  .pixel-dashboard .pixel-character-panel__body {
+    height: max(230px, calc(100dvh - 470px));
+  }
+}
+
+.pixel-dashboard .pixel-character-panel__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pixel-dashboard .pixel-character-panel__body::-webkit-scrollbar-track {
+  background: #fffaf0;
+  border-radius: 999px;
+}
+
+.pixel-dashboard .pixel-character-panel__body::-webkit-scrollbar-thumb {
+  background: var(--pixel-accent-green);
+  border-radius: 999px;
+}
+
+.pixel-dashboard .pixel-character-panel__content {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "avatar"
+    "name"
+    "level"
+    "xp"
+    "resources";
+  justify-items: center;
+  align-content: start;
+  row-gap: 8px;
+  min-height: 0;
+}
+
+.pixel-dashboard .pixel-character-panel__avatar {
+  grid-area: avatar;
+  margin: 6px 0 10px;
+}
+
+.pixel-dashboard .pixel-character-panel__avatar .edify-layered-avatar {
+  width: clamp(196px, 28dvh, 240px) !important;
+  height: clamp(196px, 28dvh, 240px) !important;
+  border-radius: 12px;
+  border-color: var(--pixel-border);
+  background: #f6f1bc;
+  box-shadow: 4px 4px 0 rgba(90, 55, 27, 0.2);
+}
+
+.pixel-dashboard .pixel-character-panel__username {
+  grid-area: name;
+  text-align: center;
+  color: #231b12;
+  font-size: 1.2rem;
+}
+
+.pixel-dashboard .pixel-character-panel__level {
+  grid-area: level;
+  color: #73360b;
+  font-size: 1rem;
+}
+
+.pixel-dashboard .pixel-character-panel__xp {
+  grid-area: xp;
+  align-items: stretch;
+  width: min(240px, 100%);
+}
+
+.pixel-dashboard .pixel-character-panel__resources {
+  grid-area: resources;
+  width: 100%;
+  justify-content: space-around;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 8px;
+  background: #fffaf0;
+}
+
+@media (max-height: 760px) and (min-width: 900px) {
+  .pixel-dashboard .pixel-character-panel__body {
+    min-height: min(470px, calc(100dvh - 390px));
+    padding: 12px 14px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__avatar {
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__avatar .edify-layered-avatar {
+    width: clamp(150px, 23dvh, 210px) !important;
+    height: clamp(150px, 23dvh, 210px) !important;
+  }
+
+  .pixel-dashboard .pixel-character-panel__username {
+    font-size: 1.05rem;
+  }
+
+  .pixel-dashboard .pixel-character-panel__content {
+    row-gap: 6px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__resources {
+    margin-top: 6px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-height: 660px) and (min-width: 900px) {
+  .pixel-dashboard .pixel-mascot-panel {
+    flex-basis: 210px;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__body {
+    min-height: 156px;
+    padding: 12px;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__image {
+    width: 96px;
+  }
+
+  .pixel-dashboard .pixel-streak__body {
+    min-height: 112px;
+    padding: 12px 14px;
+  }
+
+  .pixel-dashboard .pixel-character-panel {
+    flex-basis: 230px;
+  }
+
+  .pixel-dashboard .pixel-character-panel__body {
+    min-height: 0;
+  }
+}
+
+.pixel-dashboard .pixel-skill-city {
+  min-height: 680px;
+}
+
+.pixel-dashboard .pixel-skill-city .pixel-title-ribbon {
+  align-self: flex-start;
+}
+
+.pixel-dashboard .pixel-skill-city__description {
+  padding: 11px 18px 6px;
+  color: #231b12;
+  text-align: left;
+  font-weight: 700;
+}
+
+.pixel-dashboard .pixel-skill-city__scene {
+  margin: 10px 12px 12px;
+  min-height: 0;
+  padding: 92px 16px 0;
+  border: 2px solid rgba(44, 43, 38, 0.45);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 10% 20%, #ffffff 0 14px, transparent 15px),
+    radial-gradient(circle at 13% 20%, #ffffff 0 18px, transparent 19px),
+    radial-gradient(circle at 68% 14%, #ffffff 0 20px, transparent 21px),
+    radial-gradient(circle at 73% 15%, #ffffff 0 16px, transparent 17px),
+    linear-gradient(180deg, var(--pixel-sky-top) 0 54%, #d3e8ef 54% 55%, #b9d4da 55% 68%, #8cc17c 68% 72%, #c7a36a 72% 84%, #57504d 84% 100%);
+}
+
+.pixel-dashboard .pixel-skill-city__scene::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 78px;
+  height: 92px;
+  opacity: 0.28;
+  background:
+    linear-gradient(to top, #5e8fa2 0 58px, transparent 58px),
+    repeating-linear-gradient(90deg, transparent 0 44px, #5e8fa2 44px 72px, transparent 72px 96px);
+}
+
+.pixel-dashboard .pixel-skill-city__scene::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  height: 44px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 54px, rgba(255, 250, 240, 0.5) 54px 90px, transparent 90px 138px),
+    linear-gradient(180deg, #6a625d, #4b4644);
+  border-top: 3px solid var(--pixel-border);
+}
+
+.pixel-dashboard .pixel-skill-city__buildings {
+  position: relative;
+  bottom: 17.5%;
+  z-index: 2;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0;
+  height: clamp(320px, 31vw, 430px);
+  padding: 0 18px 0;
+  align-items: flex-end;
+}
+
+.pixel-dashboard .pixel-skill-city__building {
+  margin-inline: -10px;
+}
+
+.pixel-dashboard .pixel-building {
+  min-width: 96px;
+  gap: 0;
+}
+
+.pixel-dashboard .pixel-building__body {
+  width: clamp(94px, 7.3vw, 118px);
+  height: var(--building-height, 190px);
+  align-items: flex-start;
+  padding-top: 46px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 6px 6px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 250, 240, 0.34) 0 12px, transparent 12px 24px),
+    linear-gradient(180deg, color-mix(in srgb, var(--pixel-building-accent) 60%, #ffffff), var(--pixel-building-accent));
+  box-shadow: inset 0 -22px 0 rgba(44, 43, 38, 0.16), 4px 4px 0 rgba(44, 43, 38, 0.2);
+}
+
+.pixel-dashboard .pixel-building:nth-child(2n) .pixel-building__body {
+  height: calc(var(--building-height, 190px) + 28px);
+}
+
+.pixel-dashboard .pixel-building[data-skill="DOC"] .pixel-building__body {
+  height: 242px;
+}
+
+.pixel-dashboard .pixel-building[data-skill="VIET"] .pixel-building__body {
+  height: 170px;
+}
+
+.pixel-dashboard .pixel-building__body::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: 9px;
+  right: 9px;
+  height: 24px;
+  border: 2px solid var(--pixel-border);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: color-mix(in srgb, var(--pixel-building-accent) 78%, #fff0c2);
+}
+
+.pixel-dashboard .pixel-building__body::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 22px;
+  height: 54px;
+  background:
+    repeating-linear-gradient(90deg, #fffaf0 0 14px, transparent 14px 24px),
+    repeating-linear-gradient(0deg, transparent 0 18px, rgba(44, 43, 38, 0.22) 18px 21px);
+  opacity: 0.7;
+}
+
+.pixel-dashboard .pixel-building__icon {
+  width: 38px;
+  height: 38px;
+  color: var(--pixel-border);
+}
+
+.pixel-dashboard .pixel-building__sign {
+  position: absolute;
+  top: 36px;
+  max-width: calc(100% - 16px);
+  min-width: calc(100% - 20px);
+  padding: 9px 4px 8px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 4px;
+  background: #fffaf0;
+  box-shadow: 3px 3px 0 rgba(44, 43, 38, 0.16);
+}
+
+.pixel-dashboard .pixel-building__label {
+  color: #231b12;
+  font-size: clamp(0.62rem, 0.75vw, 0.78rem);
+  font-weight: 800;
+}
+
+.pixel-dashboard .pixel-hint-bar {
+  margin-top: 12px;
+  min-height: 68px;
+  border: 2px solid var(--pixel-border);
+  border-radius: 8px;
+  background: #fff0c2;
+  box-shadow: 6px 6px 0 var(--pixel-shadow-color);
+  color: #231b12;
+  font-weight: 700;
+}
+
+.pixel-dashboard .pixel-leaderboard {
+  min-height: 100%;
+}
+
+.pixel-dashboard .pixel-leaderboard__header {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 10px 2px;
+}
+
+.pixel-dashboard .pixel-leaderboard__header .pixel-title-ribbon {
+  margin-left: 0;
+  margin-right: 0;
+  min-width: 150px;
+  white-space: nowrap;
+}
+
+.pixel-dashboard .pixel-leaderboard__header .pixel-title-ribbon__text {
+  white-space: nowrap;
+}
+
+.pixel-dashboard .pixel-leaderboard__period {
+  border: 2px solid var(--pixel-border);
+  border-radius: 8px;
+  background: #fffaf0;
+  font-weight: 800;
+}
+
+.pixel-dashboard .pixel-leaderboard__body {
+  gap: 14px;
+  padding: 14px 10px 16px;
+}
+
+.pixel-dashboard .pixel-leaderboard__scope {
+  border: 2px solid var(--pixel-border);
+  border-radius: 8px;
+  background: #fffaf0;
+  font-weight: 800;
+}
+
+.pixel-dashboard .pixel-leaderboard__list {
+  gap: 10px;
+}
+
+.pixel-dashboard .pixel-leaderboard__row {
+  height: 62px;
+  gap: 10px;
+  padding: 0 12px;
+  border: 2px solid rgba(44, 43, 38, 0.34);
+  border-radius: 8px;
+  background: #fffaf0;
+}
+
+.pixel-dashboard .pixel-leaderboard__row--previewable {
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.pixel-dashboard .pixel-leaderboard__row--previewable:hover {
+  transform: translate(-1px, -1px);
+  background: #fff7de;
+}
+
+.pixel-dashboard .pixel-leaderboard__row--previewable:focus-visible {
+  outline: 3px solid var(--pixel-accent-orange);
+  outline-offset: 2px;
+}
+
+.pixel-dashboard .pixel-leaderboard__row--self {
+  border-color: var(--pixel-border);
+  background: #dfe8a0;
+  box-shadow: 3px 3px 0 rgba(44, 43, 38, 0.18);
+}
+
+.pixel-dashboard .pixel-leaderboard__avatar {
+  width: 42px !important;
+  height: 42px !important;
+  line-height: 42px !important;
+  border: 2px solid var(--pixel-border);
+}
+
+.pixel-dashboard .pixel-leaderboard__rank {
+  width: 28px;
+}
+
+.pixel-dashboard .pixel-leaderboard__name {
+  font-weight: 800;
+}
+
+.pixel-dashboard .pixel-leaderboard__xp {
+  color: #73360b;
+}
+
+@media (max-width: 1279.98px) {
+  .edify-content.pixel-dashboard-content {
+    height: auto;
+  }
+
+  .pixel-dashboard .pixel-dashboard-toolbar {
+    position: static;
+    justify-content: flex-start;
+    padding: 12px 16px 0;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell {
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+    max-width: 1180px;
+  }
+
+  .pixel-dashboard .pixel-skill-city {
+    min-height: 610px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .edify-content.pixel-dashboard-content {
+    --pixel-app-header-h: 76px;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pixel-dashboard .pixel-mascot-panel,
+  .pixel-dashboard .pixel-character-panel {
+    flex: none;
+  }
+
+  .pixel-dashboard .pixel-skill-city__scene {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-top: 78px;
+  }
+
+  .pixel-dashboard .pixel-skill-city__buildings {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pixel-dashboard .pixel-mascot-panel__body,
+  .pixel-dashboard .pixel-character-panel__content {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "avatar"
+      "name"
+      "level"
+      "xp"
+      "resources";
+    text-align: center;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__bubble,
+  .pixel-dashboard .pixel-character-panel__username {
+    text-align: center;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__bubble::before,
+  .pixel-dashboard .pixel-mascot-panel__bubble::after {
+    display: none;
+  }
+}
+
+/* Temporary PNG asset mode --------------------------------------------------
+ * The final art pipeline will provide a background PNG and transparent
+ * building PNGs. This demo layer proves that composition model now: CSS owns
+ * the scene background, while each SkillBuilding remains a real clickable
+ * route target with a replaceable PNG inside.
+ */
+
+.pixel-dashboard .pixel-skill-city__scene {
+  background-image: url("/pixel-city/mock-city-bg.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.pixel-dashboard .pixel-skill-city__scene::before,
+.pixel-dashboard .pixel-skill-city__scene::after {
+  display: none;
+}
+
+.pixel-dashboard .pixel-building__body:has(.pixel-building__image) {
+  width: clamp(124px, 9.5vw, 168px);
+  height: auto !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.pixel-dashboard .pixel-building:has(.pixel-building__image) {
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 0;
+  background: transparent;
+}
+
+.pixel-dashboard .pixel-building:has(.pixel-building__image):focus-visible {
+  outline: 2px solid var(--brand-exocarp);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pixel-dashboard .pixel-building:not(.pixel-building--locked):has(.pixel-building__image):hover {
+    background: transparent;
+    filter: brightness(1.04);
+  }
+
+  .pixel-dashboard .pixel-building:not(.pixel-building--locked):has(.pixel-building__image):hover .pixel-building__body {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.pixel-dashboard .pixel-building__body:has(.pixel-building__image)::before,
+.pixel-dashboard .pixel-building__body:has(.pixel-building__image)::after {
+  display: none;
+}
+
+.pixel-dashboard .pixel-building__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(5px 5px 0 rgba(44, 43, 38, 0.18));
+  pointer-events: none;
+  margin-bottom: calc(-100% * var(--building-bottom-ratio, 0));
+}
+
+.pixel-dashboard .pixel-building__icon--fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pixel-dashboard .pixel-building:has(.pixel-building__image) .pixel-building__sign {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .pixel-dashboard .pixel-skill-city__buildings {
+    height: 330px;
+  }
+
+  .pixel-dashboard .pixel-building__body:has(.pixel-building__image) {
+    width: 142px;
+  }
+}
+
+@media (max-width: 640px) {
+  .edify-content.pixel-dashboard-content {
+    width: 100%;
+    padding: 10px 0 28px;
+  }
+
+  .pixel-dashboard .pixel-dashboard-shell {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .pixel-dashboard .pixel-panel {
+    box-shadow: 3px 3px 0 var(--pixel-shadow);
+  }
+
+  .pixel-dashboard .pixel-skill-city {
+    min-height: auto;
+  }
+
+  .pixel-dashboard .pixel-skill-city__body {
+    padding: 12px;
+  }
+
+  .pixel-dashboard .pixel-skill-city__description {
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+  }
+
+  .pixel-dashboard .pixel-skill-city__scene {
+    min-height: 350px;
+    max-height: none;
+    align-items: end;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 64px 10px 18px;
+    background-size: cover;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  .pixel-dashboard .pixel-skill-city__buildings {
+    min-width: 760px;
+    height: 280px;
+    align-items: end;
+    padding-inline: 18px;
+  }
+
+  .pixel-dashboard .pixel-skill-city__building {
+    scroll-snap-align: center;
+  }
+
+  .pixel-dashboard .pixel-building {
+    min-width: 0;
+  }
+
+  .pixel-dashboard .pixel-building__body:has(.pixel-building__image) {
+    width: 124px;
+  }
+
+  .pixel-dashboard .pixel-building__label {
+    font-size: 0.58rem;
+    line-height: 1;
+  }
+
+  .pixel-dashboard .pixel-title-ribbon {
+    max-width: calc(100% - 16px);
+  }
+
+  .pixel-dashboard .pixel-title-ribbon__text {
+    font-size: 0.76rem;
+  }
+
+  .pixel-dashboard .pixel-leaderboard__header {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__body,
+  .pixel-dashboard .pixel-character-panel__content {
+    gap: 12px;
+  }
+
+  .pixel-dashboard .pixel-mascot-panel__image {
+    width: 104px;
+  }
+
+  .pixel-dashboard .pixel-streak__body,
+  .pixel-dashboard .pixel-character-panel__body,
+  .pixel-dashboard .pixel-leaderboard__body {
+    padding: 14px;
+  }
+
+  .pixel-dashboard .pixel-streak__count-value {
+    font-size: 1.65rem;
+  }
+
+  .pixel-dashboard .pixel-streak__week {
+    gap: 4px;
+  }
+
+  .pixel-dashboard .pixel-streak__indicator {
+    width: 22px;
+    height: 22px;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .pixel-dashboard .pixel-leaderboard__row {
+    grid-template-columns: 24px 34px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 8px;
+    height: 56px;
+  }
+}
+
+.pixel-leaderboard-avatar-modal .ant-modal-content {
+  border: 2px solid var(--pixel-border);
+  border-radius: 10px;
+  background: #fff0c2;
+  box-shadow: 6px 6px 0 rgba(90, 55, 27, 0.28);
+}
+
+.pixel-leaderboard-avatar-modal .ant-modal-header {
+  background: transparent;
+}
+
+.pixel-leaderboard-avatar-modal .ant-modal-title {
+  color: #3E2723;
+  font-family: var(--font-title), sans-serif;
+  font-weight: 800;
+}
+
+.pixel-leaderboard-avatar-modal__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 4px;
+}
+
+.pixel-leaderboard-avatar-modal__content .edify-layered-avatar {
+  width: min(260px, 72vw) !important;
+  height: min(260px, 72vw) !important;
+  border-color: var(--pixel-border);
+  border-radius: 12px;
+  background: #f6f1bc;
+  box-shadow: 4px 4px 0 rgba(90, 55, 27, 0.2);
+}
+
+.pixel-leaderboard-avatar-modal__meta {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  color: #73360b;
+  font-family: var(--font-title), sans-serif;
+  font-weight: 800;
+}
+.pixel-building__level {
+  display: block;
+  margin-top: 3px;
+  color: #6d6253;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pixel-building__level.is-measured {
+  color: #8a2d0d;
+  font-size: 13px;
+}

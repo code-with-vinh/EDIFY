@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edify-postgres
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      POSTGRES_DB: edify
+      POSTGRES_USER: edify
+      POSTGRES_PASSWORD: edify
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edify -d edify"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: edify-mailpit
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: edify-api
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 0.75
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 6060
+      APP_CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:3001"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/edify
+      SPRING_DATASOURCE_USERNAME: edify
+      SPRING_DATASOURCE_PASSWORD: edify
+      APP_JWT_SECRET: replace-with-at-least-32-byte-development-secret
+      APP_JWT_EXPIRATION: 120m
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-mailpit}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_SMTP_AUTH: ${SPRING_MAIL_SMTP_AUTH:-false}
+      SPRING_MAIL_SMTP_STARTTLS_ENABLE: ${SPRING_MAIL_SMTP_STARTTLS_ENABLE:-false}
+      SPRING_MAIL_SMTP_STARTTLS_REQUIRED: ${SPRING_MAIL_SMTP_STARTTLS_REQUIRED:-false}
+      APP_MAIL_FROM: ${APP_MAIL_FROM:-no-reply@edify.local}
+      SEPAY_WEBHOOK_AUTH_REQUIRED: "false"
+      SEPAY_WEBHOOK_URL: https://api.edify.io.vn/api/v1/payments/sepay/webhook
+      CLOUDINARY_ENABLED: ${CLOUDINARY_ENABLED:-false}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_AVATAR_FOLDER: ${CLOUDINARY_AVATAR_FOLDER:-edify/avatar-assets}
+      CLOUDINARY_AVATAR_MAX_FILE_SIZE_MB: ${CLOUDINARY_AVATAR_MAX_FILE_SIZE_MB:-5}
+      CLOUDINARY_AVATAR_ALLOWED_FORMATS: ${CLOUDINARY_AVATAR_ALLOWED_FORMATS:-png}
+      CLOUDINARY_AVATAR_PREVIEW_TRANSFORMATION: ${CLOUDINARY_AVATAR_PREVIEW_TRANSFORMATION:-c_fit,w_256,h_256}
+      JPA_DDL_AUTO: update
+    ports:
+      - "6060:6060"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:6060/actuator/health/liveness"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+volumes:
+  postgres_data:

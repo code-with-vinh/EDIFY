@@ -1,0 +1,13 @@
+package com.edify.api.ranking;
+
+public enum SourceType {
+    VOCABULARY_SESSION,
+    VOCABULARY_CARD,
+    VOCABULARY_QUIZ_SESSION,
+    VOCABULARY_QUIZ_ANSWER,
+    GRAMMAR_LESSON,
+    LISTENING_PRACTICE,
+    READING_PRACTICE,
+    QUIZ_ATTEMPT,
+    STREAK_BONUS
+}
